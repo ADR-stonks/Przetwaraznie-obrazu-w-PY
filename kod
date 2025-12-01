@@ -1,0 +1,57 @@
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from urllib.request import urlopen, Request
+import ssl
+
+#Wczytanie obrazu
+url = "https://upload.wikimedia.org/wikipedia/commons/8/82/Many_Apples.jpg"
+
+ssl._create_default_https_context = ssl._create_unverified_context
+
+req = Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+resp = urlopen(req)
+image_array = np.asarray(bytearray(resp.read()), dtype="uint8")
+img = cv2.imdecode(image_array, cv2.IMREAD_COLOR)
+
+#Konwersja BGR na RGB
+img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+
+#Oryginalny obraz
+plt.figure(figsize=(6,6))
+plt.title("Obraz oryginalny")
+plt.imshow(img_rgb)
+plt.axis("off")
+plt.show()
+
+#Grayscale i rozdzielczosc 
+height, width = img.shape[:2]
+new_size = (int(width * 0.7), int(height * 0.7))
+
+#Rozdzielczosc
+img_small = cv2.resize(img, new_size, interpolation=cv2.INTER_AREA)
+
+#Grayscale
+img_gray = cv2.cvtColor(img_small, cv2.COLOR_BGR2GRAY)
+
+
+plt.figure(figsize=(6,6))
+plt.title("Obraz po zmniejszeniu rozdzielczości do 70% i grayscale")
+plt.imshow(img_gray, cmap="gray")
+plt.axis("off")
+plt.show()
+
+#Obrot 90stopni
+img_rotated = cv2.rotate(img_gray, cv2.ROTATE_90_CLOCKWISE)
+
+
+plt.figure(figsize=(6,6))
+plt.title("Obraz po obrocie o 90° (gray + 70% + obrót 90°)")
+plt.imshow(img_rotated, cmap="gray")
+plt.axis("off")
+plt.show()
+
+#Wyswietlanie maciezy
+print("Macierz obrazu (pełna):")
+print(img_rotated)
+print("\nRozmiar macierzy:", img_rotated.shape)
